@@ -1,0 +1,20 @@
+/* Demo data, state and AI reply logic */
+const $=s=>document.querySelector(s),R=$("#r"),fm=n=>"$"+n.toLocaleString();
+let view="landing",auth="login",user={name:"Demo Owner",email:"demo@smartbiz.ai"},range="Weekly",oq="",os="All",cq="",cs="All",sel=null,edit=null,rep=null,showNew=false,msg="";
+let C=[{id:1,n:"Aisha Khan",e:"aisha@mail.com",p:"555-0101",s:"VIP",c:"Retail",i:["Asked about bulk pricing","Left 5★ review"]},{id:2,n:"Ravi Patel",e:"ravi@mail.com",p:"555-0102",s:"Active",c:"Wholesale",i:["Reordered by email"]},{id:3,n:"Maria Lopez",e:"maria@mail.com",p:"555-0103",s:"Lead",c:"Retail",i:["Requested a quote"]},{id:4,n:"Tom Becker",e:"tom@mail.com",p:"555-0104",s:"Inactive",c:"Online",i:["No reply in 60 days"]},{id:5,n:"Lina Chen",e:"lina@mail.com",p:"555-0105",s:"Active",c:"Online",i:["Support ticket resolved"]},{id:6,n:"Omar Ali",e:"omar@mail.com",p:"555-0106",s:"Lead",c:"Wholesale",i:["Downloaded catalog"]}];
+let O=[{id:1001,c:"Aisha Khan",p:"Smart Lamp",a:240,s:"Completed",d:"Dec 1"},{id:1002,c:"Ravi Patel",p:"Desk Organizer",a:180,s:"Completed",d:"Dec 2"},{id:1003,c:"Lina Chen",p:"Smart Lamp",a:120,s:"Pending",d:"Dec 4"},{id:1004,c:"Aisha Khan",p:"Wireless Charger",a:90,s:"Completed",d:"Dec 5"},{id:1005,c:"Tom Becker",p:"Desk Organizer",a:60,s:"Cancelled",d:"Dec 5"},{id:1006,c:"Ravi Patel",p:"Smart Lamp",a:360,s:"Pending",d:"Dec 6"},{id:1007,c:"Maria Lopez",p:"Wireless Charger",a:45,s:"Completed",d:"Dec 7"}];
+let F=[{id:1,c:"Maria Lopez",s:"Draft",t:"Hi Maria, thanks for requesting a quote! Here is a tailored offer for the Wireless Charger bundle. Happy to answer any questions.",w:"Send today"},{id:2,c:"Tom Becker",s:"Draft",t:"Hi Tom, we miss you! Enjoy 15% off your next order this week.",w:"Send in 2 days"},{id:3,c:"Omar Ali",s:"Draft",t:"Hi Omar, thanks for downloading our catalog. Would you like a wholesale price list?",w:"Send tomorrow"}];
+const W={Weekly:[["Mon",420],["Tue",610],["Wed",380],["Thu",740],["Fri",890],["Sat",520],["Sun",310]],Monthly:[["Jul",3200],["Aug",3900],["Sep",3600],["Oct",4800],["Nov",5400],["Dec",4100]]};
+const live=()=>O.filter(o=>o.s!="Cancelled"),rev=()=>live().reduce((a,o)=>a+o.a,0),pend=()=>O.filter(o=>o.s=="Pending");
+function top(){const m={};live().forEach(o=>m[o.p]=(m[o.p]||0)+o.a);return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function ans(q,mode){q=q.toLowerCase();const t=top();
+if(mode=="sup"){if(/order|track|status/.test(q)){const p=pend();return `You have ${p.length} order(s) in progress. Share your order number and I'll check its status right away.`}
+if(/hour|open/.test(q))return "We’re open Mon–Sat, 9am to 7pm. The AI agent is available 24/7.";if(/return|refund/.test(q))return "Returns are free within 30 days. Tell me your order number and I’ll start the process.";
+if(/price|product|lamp|charger|organizer/.test(q))return "Our bestsellers: Smart Lamp ($120), Wireless Charger ($45) and Desk Organizer ($60). Which one interests you?";
+if(/@|name|phone/.test(q))return "Thanks! I’ve saved your details and a team member will follow up shortly.";return "I can help with products, orders, returns and hours. Could I get your name and email so we can follow up?"}
+if(/perform|how is|doing/.test(q))return `Revenue is ${fm(rev())} across ${live().length} orders, with ${pend().length} pending. Weekly sales peak on Friday. Overall trend: healthy.`;
+if(/sell|product|top/.test(q))return "Top products by revenue:\n"+t.map((x,i)=>`${i+1}. ${x[0]} – ${fm(x[1])}`).join("\n");
+if(/sales|total|month/.test(q))return `Total sales this month: ${fm(rev())} (${O.length} orders, ${O.filter(o=>o.s=="Cancelled").length} cancelled).`;
+if(/follow/.test(q))return "Customers needing follow-up: "+F.filter(f=>f.s=="Draft").map(f=>f.c).join(", ")+". Review drafts in Follow-ups.";
+if(/improve|grow/.test(q))return `Ideas: 1) Bundle ${t[0][0]} with a charger. 2) Win back inactive customers with an offer. 3) Clear ${pend().length} pending orders faster to lift satisfaction.`;
+return "Try asking about performance, top products, monthly sales, follow-ups, or how to improve your business."}
